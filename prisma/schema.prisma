@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique
+  requests Request[]
+}
+
+model Request {
+  id              Int              @id @default(autoincrement())
+  userId          Int
+  promptText      String
+  externalEmailId Int?
+  Recommendations Recommendation[]
+  User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Recommendation {
+  id         Int      @id @default(autoincrement())
+  requestId  Int
+  json       Json
+  starRating Int?
+  createdOn  DateTime @default(now())
+  Request    Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
